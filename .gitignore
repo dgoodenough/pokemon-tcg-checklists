@@ -21,3 +21,4 @@ checklists/_csv_lookup_raw.csv
 
 # Local probe / scratch files
 checklists/test_massentry_probe*.txt
+node_modules/
