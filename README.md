@@ -1,45 +1,47 @@
 # Pokémon TCG Checklist Generator
 
+**[Open the Collection Builder →](https://dgoodenough.github.io/pokemon-tcg-checklists/)**
+
 I collect by theme: every Ampharos ever printed, every card a particular illustrator
 drew. Useful groupings exist out there, but the thing I actually wanted didn't, a
 one-click way to generate a printable visual guide showing exactly where each card
 goes in my binder. So I built one.
 
-It's a PowerShell + HTML generator. Give it a theme (a Pokémon, an illustrator, a
-set) and it builds a subset checklist, a binder-grid layout, and a TCGplayer Mass
-Entry string for buying whatever you're missing, all rendered to PDF via Chrome
-headless.
+**20,359 English cards across 173 sets.** Pick a Pokémon, an illustrator, or a set and the web page
+builds a checklist, a binder layout, and a TCGplayer Mass Entry list for buying the cards.
+Nothing to install.
 
 ## What it does
 
-- **A checklist and binder guide for any theme.** A subset checklist
-  (`generate.ps1`) plus a binder-grid layout (`build_grids.ps1`) that mirrors your
-  physical pages, for any Pokémon, illustrator, or set. Per-theme card data lives in
-  `checklists/<theme>/data.js` and the HTML templates render it. Sample outputs for
-  Ampharos, Komiya, and Wailmer/Wailord are included.
-- **Closes the loop to buying.** A TCGplayer Mass Entry string
-  (`build_komiya_massentry.ps1`) turns the gap list into a one-paste order. Tying
-  together the pieces of collecting, what exists, what you have, and what to buy, is
-  the real point.
+- **A checklist and binder guide for any theme.** A subset checklist plus a binder-grid
+  layout that mirrors your physical pages, for any Pokémon, illustrator, or set. Print
+  either one from the browser.
+- **Closes the loop to buying.** A TCGplayer Mass Entry list turns the collection into a
+  one-paste order. Tying together the pieces of collecting, what exists, what you
+  have, and what to buy, is the real point.
 - **Era-aware page breaks.** The layout leaves deliberate gaps in the grid so the
   binder's pages split cleanly between card eras. A small personal touch, and the
   part I'm happiest with, because it makes the printed pages feel right in hand.
 
-## Where it's at
+I printed and used the sample checklists here to fill in my own collections, so it does the job.
 
-I printed and used everything here to fill in my own collections, so it does the job.
-Of my collector tools this one probably has the broadest potential audience. It's
-just not yet at the polish and ease-of-use of my other interactive pages (the disc
-golf and soccer sites). Getting it there, so anyone can generate their own themed
-checklist without touching a script, is the next step.
+## How it works
 
-## Layout
+There are two versions. The **Collection Builder** in `docs/` runs entirely in the browser,
+from one bundled catalog file. The original **PowerShell scripts** in `checklists/` made the three sample
+collections (Ampharos, the illustrator Tomokazu Komiya, and Wailmer/Wailord) as PDFs, via Chrome headless.
 
 ```
-checklists/
-├── generate.ps1                 subset checklist generator (theme → PDF)
-├── build_grids.ps1              binder-grid layout generator
-├── build_komiya_massentry.ps1   TCGplayer Mass Entry string builder
+docs/                            the web Collection Builder (GitHub Pages)
+├── index.html, app.js           the page and the generator
+├── style.css, tokens.css        styling
+└── data/catalog.json            20,359 cards, 173 sets
+
+checklists/                      the original scripts and samples
+├── build_catalog.ps1            exports docs/data/catalog.json from the pricing database
+├── generate.ps1                 card data for the three samples (API JSON → data.js)
+├── build_grids.ps1              binder-grid layout generator (HTML → PDF)
+├── build_komiya_massentry.ps1   TCGplayer Mass Entry list for the Komiya collection
 ├── <theme>/                     per-theme checklist.html + data.js
 │                                (ampharos, komiya, wailmer_wailord)
 ├── grids/                       per-theme binder-grid HTML
@@ -48,21 +50,28 @@ checklists/
     *_grid_pages.pdf             sample generated outputs
 ```
 
-## Stack
+To run the Collection Builder locally:
 
-PowerShell · HTML/CSS · JavaScript · Chrome headless (HTML → PDF).
+```bash
+python -m http.server -d docs 8000   # then open http://localhost:8000
+```
 
-## Related
+`build_grids.ps1` runs from a clone, on Windows with Chrome installed. The other three scripts don't: they
+read raw card dumps that aren't in the repo (third-party data, not mine to redistribute), and
+`build_catalog.ps1` also needs the
+[pokemon-tcg-pricing](https://github.com/dgoodenough/pokemon-tcg-pricing) database.
 
-Companion repo:
-**[pokemon-tcg-pricing](https://github.com/dgoodenough/pokemon-tcg-pricing)**, a
-DuckDB pricing and collection-analytics pipeline over the same card domain.
+Built with HTML/CSS, JavaScript and PowerShell. Styled with [Ledger](https://github.com/dgoodenough/style).
 
-## A note on Pokémon IP
+## Data and caveats
 
-Pokémon, the set symbols, and card data are © The Pokémon Company / Nintendo / Game
-Freak. This is a personal, non-commercial fan tool. The set-symbol images in
-`checklists/symbols/` are included solely as UI assets for rendering checklists.
+- Card data comes from [pokemontcg.io](https://pokemontcg.io); Mass Entry names come from TCGplayer.
+- The catalog is a snapshot. Its newest set was released in May 2026.
+- Companion repo: **[pokemon-tcg-pricing](https://github.com/dgoodenough/pokemon-tcg-pricing)**, a
+  DuckDB pricing and collection-analytics pipeline over the same card domain.
+- Pokémon, the set symbols, and card data are © The Pokémon Company / Nintendo / Game
+  Freak. This is a personal, non-commercial fan tool. The set-symbol images in
+  `checklists/symbols/` are included solely as UI assets for rendering checklists.
 
 ## License
 
